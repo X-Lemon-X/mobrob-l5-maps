@@ -12,8 +12,6 @@ Before the task, you should recall the formulas for coordinate system transforma
 
 Use a logarithmic probability representation to derive the occupancy grid map and a conventional representation to visualize it.
 
-In the first week, at least points 1 and 2 of the mandatory tasks should be prepared. In week two, complete task 3 and at least one of the optional tasks. 
-
 
 ## T1: LIDAR based map
 
@@ -40,8 +38,8 @@ In the first week, at least points 1 and 2 of the mandatory tasks should be prep
 The report should be submitted via email in PDF format and must include the following:
 
 
-1. Brief description of the algorithms used and exemplary maps.
-2. Comments on the choice of parameters used in the algrithms (with a comment how they influence the result).
+1. Brief description of the algorithms used and exemplary maps, in particular the inverse sensor model that was used.
+2. Comments on the choice of parameters used in the algrithm (with a comment how they influence the result).
 3. A map created in the laboratory.
 
 The source code of the implemented algorithms should also be commited to github.
