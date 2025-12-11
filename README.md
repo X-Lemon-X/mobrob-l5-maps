@@ -35,7 +35,7 @@ Use a logarithmic probability representation to derive the occupancy grid map an
 
 ## Report
 
-The report should be submitted via email in PDF format and must include the following:
+The report should be submitted to the repository and must include the following:
 
 1. Brief description of the algorithms used and exemplary maps, in particular the inverse sensor model that was used.
 2. Comments on the choice of parameters used in the algrithm (with a comment how they influence the result).
@@ -46,11 +46,11 @@ The source code of the implemented algorithms should also be commited to github.
 ## Additional Information
 
 ###  Exemplary maps
-   ![Laboratory maps](https://kcir.pwr.edu.pl/~jjakubia/MobileRobotics/2022_23/map_example1.png)
+   [Laboratory maps](https://kcir.pwr.edu.pl/~jjakubia/MobileRobotics/2022_23/map_example1.png)
 
 Maps created by: Beata Berajter, Ada Weiss, Małgorzata Witka-Jeżewska
 
-![Comparison of maps created with a LIDAR and sonars](https://kcir.pwr.edu.pl/~jjakubia/MobileRobotics/2022_23/map_example2.png)
+[Comparison of maps created with a LIDAR and sonars](https://kcir.pwr.edu.pl/~jjakubia/MobileRobotics/2022_23/map_example2.png)
 
 Map created by: Karolina Durasiewicz, Piotr Dziębowski, Michał Smreczak
    
