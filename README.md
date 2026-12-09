@@ -30,18 +30,28 @@ Use a logarithmic probability representation to derive the occupancy grid map an
 ## Extensions:
 
 1. Implement two versions of map updates: beam and cell oriented.
-2. [difficult] Use sonars as an alternative map creation sensor (in this case, use the simplest inverse sensor model with distance to the obstacle and the beam width). Compare maps of two sensors. 
+
 
 
 ## Report
 
-The report should be submitted to the repository and must include the following:
+
+# Report
+
+The lab report should be a repository including the developed code and the report in the [report/](report/) folder.
+
+The report should contain:
 
 1. Brief description of the algorithms used and exemplary maps, in particular the inverse sensor model that was used.
 2. Comments on the choice of parameters used in the algrithm (with a comment how they influence the result).
 3. A map created in the laboratory.
 
-The source code of the implemented algorithms should also be commited to github.
+
+Export the code and the report as zip or tar.gz  and submit the archive via eportal.
+
+Note: Keep your submitted repository clean: do not include generated or temporary files or unnecessary binaries.
+
+
 
 ## Additional Information
 
