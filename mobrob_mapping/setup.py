@@ -19,5 +19,5 @@ setup(
     zip_safe=True,
     description="Occupancy grid mapping from a lidar (Mobile Robots, lab 5).",
     license="MIT",
-    entry_points={"console_scripts": []},
+    entry_points={"console_scripts": [f"mapper = {PACKAGE_NAME}.mapper_node:main"]},
 )
