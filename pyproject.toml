@@ -1,0 +1,18 @@
+# Formatter and linter settings only; the package is built by setup.py (ament_python).
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C90", "PLR"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-statements = 50
+
+[tool.ruff.lint.isort]
+# The repo has a launch/ folder; without this ruff treats the ROS `launch` module as our own.
+known-third-party = ["launch", "launch_ros", "ament_index_python"]

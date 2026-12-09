@@ -1,0 +1,17 @@
+# pointcloud_to_laserscan settings: 3D Livox Mid-360 cloud -> 2D LaserScan.
+# Heights are in base_view. Measured from simulation/nomad_r.usd on 2026-12-09:
+# lidar at z = 1.00 m in base_view; the floor is estimated at about z = 0.09 m
+# (not yet checked in a running sim). See docs/proposals/0002-pointcloud-to-2d-scan.md.
+scan_converter:
+  ros__parameters:
+    target_frame: base_view        # level robot frame; also corrects the lidar's 180 deg yaw
+    transform_tolerance: 0.05      # s; one lidar period at 20 Hz
+    min_height: 0.7               # m in base_view, about 0.61 m above the floor (set by hand 2026-12-09)
+    max_height: 2.0                # m in base_view; walls near the robot are seen only above the lidar
+    angle_min: -3.14159            # rad; full circle
+    angle_max: 3.14159
+    angle_increment: 0.0087        # rad, 0.5 deg; close to the lidar's azimuth noise
+    scan_time: 0.05                # s; 20 Hz lidar
+    range_min: 0.8                 # m; drops the robot's own body (footprint 1.08 x 1.05 m)
+    range_max: 20.0                # m; lidar reaches 40 m, far cells are too coarse to trust
+    use_inf: true                  # angles with no point become inf = "no data" for the mapper
