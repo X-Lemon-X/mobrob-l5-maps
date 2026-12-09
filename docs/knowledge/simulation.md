@@ -94,6 +94,17 @@ forum post, not checked against the real sensor):
 | Azimuth noise | mean 0.1°, std 0.5° |
 | Returns | up to 2 |
 
+**Measured on the running Isaac sim, 2026-12-09** (differs from the `.conf` above,
+so the sim loads other lidar settings):
+
+| What | Measured |
+|---|---|
+| `/point_cloud` rate | ~20 Hz, frame `lidar_livox_Mid360`, fields x, y, z |
+| Points per message | 67–77 k, **a full 360° in every message** |
+| Elevation | −15° to +10°, ~32 rings (some angles have 2 rings) |
+| Points per ring per message | ~2400, so ~0.15° average azimuth spacing (irregular, jittered) |
+| `/scan` (our converter) | 723 beams, 0.5°, ~20 Hz, QoS best effort; ~225 finite beams per scan in the current scene, the rest `inf` |
+
 So the lidar sees mostly **upward**. Only the lowest channel looks down
 (−7°), and one is near horizontal (+0.374°). There is no single horizontal
 ring like a 2D scanner, which is why we need a 3D→2D step

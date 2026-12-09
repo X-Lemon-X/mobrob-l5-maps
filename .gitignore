@@ -292,3 +292,8 @@ tags
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/python,emacs,ros2,visualstudiocode,vim
+
+### ROS bags (large, kept locally) ###
+bags/
+*.mcap
+*.db3
