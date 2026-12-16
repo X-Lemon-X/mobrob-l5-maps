@@ -17,5 +17,5 @@ mapper:
     clamp: 5.0                   # |L| <= 5, i.e. p in 0.007..0.993; keeps the map changeable
     range_max: 25.0              # m; beyond this 0.5 deg beams leave gaps between cells
     free_on_no_return: false     # inf beams carry no data (sky or out of the height band)
-    update_mode: beam            # beam: walk along each beam | cell: each cell finds its beam
+    update_mode: cell            # beam: walk along each beam | cell: each cell finds its beam
     hit_thickness_m: 0.05        # cell mode: depth of the occupied band, one cell
