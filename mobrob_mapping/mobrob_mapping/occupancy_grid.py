@@ -1,12 +1,15 @@
-"""Log-odds occupancy grid with a beam-oriented inverse sensor model. No ROS here.
+"""Log-odds occupancy grid and the beam-oriented update. No ROS here.
 
 Each cell stores L = log(p / (1 - p)). A binary Bayes filter then becomes a sum:
 cells a beam passed through get l_free, the cell where it ended gets l_occ.
+The cell-oriented update is in cell_update.py; update_mode picks one of the two.
 """
 
 from dataclasses import dataclass
 
 import numpy as np
+
+from mobrob_mapping.cell_update import cell_oriented_cells
 
 UNKNOWN = -1  # nav_msgs/OccupancyGrid value for "never observed"
 PERCENT = 100  # nav_msgs/OccupancyGrid scale: 0 = free, 100 = occupied
@@ -22,6 +25,23 @@ class GridConfig:
     clamp: float = 5.0  # |L| limit, so the map can still change later
     range_max: float = 12.0  # m; longer readings only clear cells up to here
     free_on_no_return: bool = False  # inf reading: clear up to range_max, or ignore the beam
+    update_mode: str = "beam"  # "beam": walk along each beam; "cell": each cell finds its beam
+    hit_thickness_m: float = 0.05  # cell mode: depth of the occupied band at the measured range
+
+
+@dataclass(frozen=True)
+class Scan:
+    """One laser scan; pose = (x, y, yaw) of the scanner in the map frame."""
+
+    pose: tuple[float, float, float]
+    angle_min: float
+    angle_increment: float
+    ranges: np.ndarray
+    range_min: float
+
+    @property
+    def angles(self) -> np.ndarray:
+        return self.angle_min + np.arange(len(self.ranges)) * self.angle_increment
 
 
 def log_odds(probability: float) -> float:
@@ -41,32 +61,54 @@ class OccupancyGrid:
         step = config.resolution / SAMPLES_PER_CELL
         self._sample_distances = np.arange(0.0, config.range_max, step, dtype=np.float32)
         self._no_return_length = config.range_max if config.free_on_no_return else 0.0
+        self._find_cells = self._pick_update(config.update_mode)
 
-    def update_beams(self, pose: tuple, angles: np.ndarray, ranges: np.ndarray, range_min: float):
-        """One scan. pose = (x, y, yaw) of the scanner in the map frame."""
-        x, y, yaw = pose
-        beam_angles = yaw + angles
-        is_reading = np.isfinite(ranges) & (ranges >= range_min)
-        is_hit = is_reading & (ranges <= self.config.range_max)
-        lengths = np.where(is_reading, np.minimum(ranges, self.config.range_max), 0.0)
-        lengths[~np.isfinite(ranges)] = self._no_return_length
-
-        hit_cells = self._cells(
-            x + ranges[is_hit] * np.cos(beam_angles[is_hit]),
-            y + ranges[is_hit] * np.sin(beam_angles[is_hit]),
-        )
-        free_cells = np.setdiff1d(
-            self._cells_along_beams(x, y, beam_angles, lengths), hit_cells, assume_unique=True
-        )
+    def update(self, scan: Scan) -> None:
+        """One scan: free cells get l_free, occupied cells get l_occ, then clamp."""
+        free_cells, hit_cells = self._find_cells(scan)
         self._flat[free_cells] += self._l_free
         self._flat[hit_cells] += self._l_occ
         np.clip(self.log_odds, -self.config.clamp, self.config.clamp, out=self.log_odds)
+
+    def beam_lengths(self, ranges: np.ndarray, range_min: float) -> tuple[np.ndarray, np.ndarray]:
+        """Per beam: how far it clears cells, and whether it ends in a hit. Both updates use it."""
+        range_max = self.config.range_max
+        is_reading = np.isfinite(ranges) & (ranges >= range_min)
+        is_no_return = ~np.isfinite(ranges)
+        ends_in_hit = is_reading & (ranges <= range_max)
+        lengths = np.select(
+            [is_reading, is_no_return],
+            [np.minimum(ranges, range_max), self._no_return_length],
+            default=0.0,  # shorter than range_min: the robot's own body, no data
+        )
+        return lengths, ends_in_hit
 
     def to_occupancy_percent(self) -> np.ndarray:
         """Row-major int8 grid: 0..100 = P(occupied) in %, -1 = unknown."""
         probability = 1.0 / (1.0 + np.exp(-self.log_odds))
         percent = np.rint(probability * PERCENT).astype(np.int8)
         return np.where(self.log_odds == 0.0, UNKNOWN, percent).astype(np.int8)
+
+    def _pick_update(self, mode: str):
+        updates = {
+            "beam": self._beam_oriented_cells,
+            "cell": lambda scan: cell_oriented_cells(self, scan),
+        }
+        if mode not in updates:
+            raise ValueError(f"update_mode must be one of {sorted(updates)}, got {mode!r}")
+        return updates[mode]
+
+    def _beam_oriented_cells(self, scan: Scan) -> tuple[np.ndarray, np.ndarray]:
+        """Walk along each beam: cells before its end are free, the end cell is occupied."""
+        x, y, yaw = scan.pose
+        beam_angles = yaw + scan.angles
+        lengths, ends_in_hit = self.beam_lengths(scan.ranges, scan.range_min)
+        hit_ranges, hit_angles = scan.ranges[ends_in_hit], beam_angles[ends_in_hit]
+        hit_cells = self._cells(
+            x + hit_ranges * np.cos(hit_angles), y + hit_ranges * np.sin(hit_angles)
+        )
+        passed_cells = self._cells_along_beams(x, y, beam_angles, lengths)
+        return np.setdiff1d(passed_cells, hit_cells, assume_unique=True), hit_cells
 
     def _cells_along_beams(self, x, y, beam_angles, lengths) -> np.ndarray:
         """All beams at once: a beams x samples table of points, kept where before the end."""

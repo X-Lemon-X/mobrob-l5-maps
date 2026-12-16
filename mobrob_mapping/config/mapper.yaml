@@ -10,10 +10,12 @@ mapper:
     tf_timeout_s: 0.1            # s to wait for odom -> scan frame at the scan's stamp
     log_period_s: 5.0            # s between "ms per update" log lines
 
-    size_m: 60.0                 # square map, centred on the odom origin
+    size_m: 120.0                 # square map, centred on the odom origin
     resolution: 0.05             # m per cell
     p_occ: 0.7                   # l_occ = +0.85: a cell is "sure" after about 3 hits
     p_free: 0.35                 # l_free = -0.62: a bit weaker than a hit, so thin walls survive
     clamp: 5.0                   # |L| <= 5, i.e. p in 0.007..0.993; keeps the map changeable
-    range_max: 12.0              # m; beyond this 0.5 deg beams leave gaps between cells
+    range_max: 25.0              # m; beyond this 0.5 deg beams leave gaps between cells
     free_on_no_return: false     # inf beams carry no data (sky or out of the height band)
+    update_mode: beam            # beam: walk along each beam | cell: each cell finds its beam
+    hit_thickness_m: 0.05        # cell mode: depth of the occupied band, one cell

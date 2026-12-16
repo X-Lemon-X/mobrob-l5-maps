@@ -17,7 +17,7 @@ from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
 from tf2_ros import Buffer, StaticTransformBroadcaster, TransformException, TransformListener
 
-from mobrob_mapping.occupancy_grid import GridConfig, OccupancyGrid
+from mobrob_mapping.occupancy_grid import GridConfig, OccupancyGrid, Scan
 
 NODE_PARAMETERS = {
     "map_frame": "map",
@@ -69,9 +69,10 @@ class MapperNode(Node):
         if pose is None:
             return
         start = time.perf_counter()
-        angles = scan.angle_min + np.arange(len(scan.ranges)) * scan.angle_increment
         ranges = np.asarray(scan.ranges, dtype=np.float32)
-        self.grid.update_beams(pose, angles, ranges, scan.range_min)
+        self.grid.update(
+            Scan(pose, scan.angle_min, scan.angle_increment, ranges, scan.range_min)
+        )
         self.update_times_s.append(time.perf_counter() - start)
 
     def scanner_pose(self, scan: LaserScan) -> tuple | None:
